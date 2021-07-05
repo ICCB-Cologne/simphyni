@@ -1,15 +1,39 @@
 # Si-Phy
 
-SIimulations for PHYlogenetic copy number trees
+**Si**mulations for **Phy**logenetic copy number trees
 
-# Algorithm
 
+# How to run
+Example call from terminal for a tree with 10 leafs:
+`python si-phy.py -N 10 -o path/to/ouput --name example_name`
+
+Call from another python script:
+```python
+from si_phy import simulate_cn_tree
+
+tree, final_df, all_events = simulate_cn_tree(10)
+```
+
+# Algorithm Details
+
+## Tree
+A tree is created by randomly joining the N leafs to create a given tree topology. All branch lengths (which are equal to the evolutionary timing $\Delta t$) are set to $1$. The number of events per branch are chosen based on a Poisson distribution with $\lambda = \Delta t \cdot \mu \cdot L$ with event rate $\mu$ and number of segments $L$ ($L$ is fixed by default to the size of the diploid).
+
+## Events
 Supported copy number abberations are:
 * chromosomal gains
 * chromosomal losses
+* focal losses
 * unbalanced translocation (cut-paste)
 * balanced translocation (exchange of two events)
 * insertions (copy-paste)
 * whole-genome doubling
 * breakage-fusion-bridge
 * inversions
+
+
+# TODO
+* add conda env
+* make parameters `rate` and `p_geom` accessible via argparse
+* load event probabilies from file
+* create trees with variable branch lengths / evolutionary times

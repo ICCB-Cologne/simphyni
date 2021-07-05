@@ -2,7 +2,6 @@
 .vscode
 .pytest_cache
 *.pdf
-*.so
 *.code-workspace
 *.pyc
 __pycache__
