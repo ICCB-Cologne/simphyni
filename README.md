@@ -1,29 +1,15 @@
-# README #
+# Si-Phy
 
-This README would normally document whatever steps are necessary to get your application up and running.
+SIimulations for PHYlogenetic copy number trees
 
-### What is this repository for? ###
+# Algorithm
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
-
-### How do I get set up? ###
-
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
-
-### Contribution guidelines ###
-
-* Writing tests
-* Code review
-* Other guidelines
-
-### Who do I talk to? ###
-
-* Repo owner or admin
-* Other community or team contact
+Supported copy number abberations are:
+* chromosomal gains
+* chromosomal losses
+* unbalanced translocation (cut-paste)
+* balanced translocation (exchange of two events)
+* insertions (copy-paste)
+* whole-genome doubling
+* breakage-fusion-bridge
+* inversions
