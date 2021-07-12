@@ -23,6 +23,7 @@ A tree is created by randomly joining the N leafs to create a given tree topolog
 Supported copy number abberations are:
 * chromosomal gains
 * chromosomal losses
+* tandem duplication
 * focal losses
 * unbalanced translocation (cut-paste)
 * balanced translocation (exchange of two events)

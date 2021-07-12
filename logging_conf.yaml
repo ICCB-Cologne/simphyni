@@ -11,6 +11,6 @@ handlers:
 
 loggers:  
     si_phy:
-        level: INFO
+        level: WARNING
         handlers: [console]
         propagate: yes

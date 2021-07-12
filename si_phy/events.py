@@ -5,6 +5,7 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
+
 def chromosomal_gain(cn, p_geom=None):
     cur_chrom = np.random.randint(0, len(cn))
     logger.debug('Chromosomal gain on chrom index {}'.format(cur_chrom))
@@ -19,7 +20,29 @@ def chromosomal_loss(cn, p_geom=None):
     return _cn
 
 
+def tandem_duplication(cn, p_geom=0.25):
+
+    chrom = np.random.randint(0, len(cn))
+    cur_cn = cn[chrom]
+
+    if len(cur_cn) == 1:
+        start = 0
+        length = 1
+    else:
+        start = np.random.randint(0, len(cur_cn)-1)
+        max_length = len(cur_cn) - start - 1
+        length = min(np.random.geometric(p_geom), max_length)
+
+    # now insert again
+    cur_cn = cur_cn[:start] + 2*cur_cn[start:start+length] + cur_cn[start:]
+    cn = cn[:chrom] + [cur_cn] + cn[chrom+1:]
+    logger.debug('Tandem duplication on chrom index {} at pos {}-{}'.format(chrom, start,
+                                                                            start+length))
+    return cn
+
+
 def insertion(cn, p_geom=0.25):
+    '''copy and paste event'''
 
     chrom = np.random.randint(0, len(cn))
     cur_cn = cn[chrom]
@@ -130,6 +153,8 @@ def unbalanced_translocation(cn, p_geom=0.25):
 def balanced_translocation(cn, p_geom=0.25):
 
     chrom_1 = np.random.randint(0, len(cn))
+
+    # only one chromosome left
     if not len(np.setdiff1d(np.arange(len(cn)), [chrom_1])):
         return cn
     chrom_2 = np.random.choice(np.setdiff1d(np.arange(len(cn)), [chrom_1]))
@@ -161,7 +186,7 @@ def balanced_translocation(cn, p_geom=0.25):
 
     cn = [x for y, x in enumerate(cn) if y not in [chrom_1, chrom_2]] + [cur_cn_1, cur_cn_2]
     logger.debug('Balanced translocation with chrom index {} at pos {}-{}\n'
-                 'and chrom index {} at pos {}-{}'.format(chrom_1, start_1, start_1+length_1, 
+                 'and chrom index {} at pos {}-{}'.format(chrom_1, start_1, start_1+length_1,
                                                           chrom_2, start_2, start_2+length_2))
     return cn
 
@@ -174,11 +199,10 @@ def breakage_fusion_bridge(cn, p_geom=None):
     if len(cur_cn) == 1:
         return cn
 
-    breakpoint = np.random.randint(0, len(cur_cn))
+    breakpoint = np.random.randint(1, len(cur_cn))
 
     cur_cn = cur_cn[:breakpoint] + cur_cn[:breakpoint][::-1]
 
     cn = cn[:chrom] + [cur_cn] + cn[chrom+1:]
-
     logger.debug('Breakage fusion bridge on chrom index {} at pos {}'.format(chrom, breakpoint))
     return cn
