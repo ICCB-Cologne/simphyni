@@ -7,17 +7,16 @@ from si_phy.events import *
 
 logger = logging.getLogger(__name__)
 
-# TODO: Read probabilites from config file
-EVENTS_PROB_DICT = {'chromosomal_gain': 0.2,
-                    'chromosomal_loss': 0.2,
-                    'focal_loss': 0.2,
-                    'tandem_duplication': 0.2,
-                    'unbalanced_translocation': 0.1,
-                    'balanced_translocation': 0.3,
-                    'insertion': 0.3,
-                    'wgd': 0.005,
-                    'inversion': 0.1,
-                    'breakage_fusion_bridge': 0.1}
+DEFAULT_EVENTS_PROB_DICT = {'chromosomal_gain': 0.2,
+                            'chromosomal_loss': 0.2,
+                            'focal_loss': 0.2,
+                            'tandem_duplication': 0.2,
+                            'unbalanced_translocation': 0.1,
+                            'balanced_translocation': 0.3,
+                            'insertion': 0.3,
+                            'wgd': 0.005,
+                            'inversion': 0.1,
+                            'breakage_fusion_bridge': 0.1}
 
 EVENTS_DICT = {'chromosomal_gain': chromosomal_gain,
                'chromosomal_loss': chromosomal_loss,
@@ -30,9 +29,7 @@ EVENTS_DICT = {'chromosomal_gain': chromosomal_gain,
                'insertion': insertion,
                'breakage_fusion_bridge': breakage_fusion_bridge}
 
-EVENTS = list(EVENTS_PROB_DICT.keys())
-EVENTS_PROB = [EVENTS_PROB_DICT[x] for x in EVENTS]
-EVENTS_PROB = EVENTS_PROB / np.sum(EVENTS_PROB)
+EVENTS = list(EVENTS_DICT.keys())
 
 
 def number_of_events(time, size, rate=0.02):
@@ -51,7 +48,15 @@ def apply_events(cn, events, p_geom=0.25):
     return changed_cn
 
 
-def evolve_single(cn, dt=1, rate=0.02, fixed_nr_segments=None, p_geom=0.25):
+def evolve_single(cn, dt=1, rate=0.02, fixed_nr_segments=None, p_geom=0.25, events_probs=None):
+
+    if events_probs is None:
+        events_probs = DEFAULT_EVENTS_PROB_DICT
+    assert len(np.setdiff1d(EVENTS, list(events_probs.keys()))) == 0, \
+        'not all events containted in events_probs. Missing are \n{}'.format(
+            np.setdiff1d(EVENTS, list(events_probs.keys())))
+    events_probs = [events_probs[x] for x in EVENTS]
+    events_probs = events_probs / np.sum(events_probs)
 
     if len(cn) == 0:
         return [], []
@@ -62,13 +67,14 @@ def evolve_single(cn, dt=1, rate=0.02, fixed_nr_segments=None, p_geom=0.25):
         nr_segments = np.sum([len(x) for x in cn])
     nr_events = number_of_events(dt, nr_segments, rate=rate)
     logger.debug('Number of events: {}'.format(nr_events))
-    events = np.random.choice(EVENTS, p=EVENTS_PROB, size=nr_events)
+    events = np.random.choice(EVENTS, p=events_probs, size=nr_events)
     changed_cn = apply_events(cn, events, p_geom=p_geom)
 
     return changed_cn, events
 
 
-def evolve_tree(tree, diploid, rate=0.02, p_geom=0.25, fixed_nr_segments=None):
+def evolve_tree(tree, diploid, rate=0.02, p_geom=0.25, 
+                fixed_nr_segments=None, events_probs=None):
 
     CN_profiles = {}
     all_events = {}
@@ -76,8 +82,11 @@ def evolve_tree(tree, diploid, rate=0.02, p_geom=0.25, fixed_nr_segments=None):
 
     mrca = [x for x in tree.root.clades if x.name != 'diploid'][0]
     mrca_cn, cur_events = evolve_single(diploid, 
-                                        dt=1, rate=rate,
-                                        fixed_nr_segments=len_diploid, p_geom=p_geom)
+                                        dt=1, 
+                                        rate=rate,
+                                        fixed_nr_segments=len_diploid, 
+                                        p_geom=p_geom,
+                                        events_probs=events_probs)
     CN_profiles[mrca.name] = mrca_cn
     all_events[mrca.name] = cur_events
 
@@ -91,7 +100,7 @@ def evolve_tree(tree, diploid, rate=0.02, p_geom=0.25, fixed_nr_segments=None):
                 logger.info('Evolving child {} with parent {}'.format(child.name, clade.name))
                 cur_cn, cur_events = evolve_single(CN_profiles[clade.name], dt=child.branch_length,
                                                    rate=rate, fixed_nr_segments=fixed_nr_segments, 
-                                                   p_geom=p_geom)
+                                                   p_geom=p_geom, events_probs=events_probs)
                 CN_profiles[child.name] = cur_cn
                 all_events[child.name] = cur_events
 
