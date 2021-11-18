@@ -14,6 +14,13 @@ from simphyni import simulate_cn_tree
 tree, final_df, all_events = simulate_cn_tree(10)
 ```
 
+## Dependencies
+
+To install dependencies using pip, run the following command: 
+```
+pip install numpy pandas PyYAML biopython
+```
+
 # Algorithm Details
 
 ## Tree
