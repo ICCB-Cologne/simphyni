@@ -1,15 +1,15 @@
-# Si-Phy
+# Simphyni
 
-**Si**mulations for **Phy**logenetic copy number trees
+**Sim**ulations for **Phy**logenetic copy **n**umbers **i**n cancer
 
 
 # How to run
 Example call from terminal for a tree with 10 leafs:
-`python si-phy.py -N 10 -o path/to/ouput --name example_name`
+`python simphyni.py -N 10 -o path/to/ouput --name example_name`
 
 Call from another python script:
 ```python
-from si_phy import simulate_cn_tree
+from simphyni import simulate_cn_tree
 
 tree, final_df, all_events = simulate_cn_tree(10)
 ```
