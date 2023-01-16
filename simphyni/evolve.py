@@ -2,8 +2,9 @@ import copy
 import logging
 
 import numpy as np
+from numba import jit
 
-from si_phy.events import *
+from simphyni.events import *
 
 logger = logging.getLogger(__name__)
 
@@ -48,13 +49,14 @@ def apply_events(cn, events, p_geom=0.25):
     return changed_cn
 
 
+@jit()
 def evolve_single(cn, dt=1, rate=0.02, fixed_nr_segments=None, p_geom=0.25, events_probs=None):
 
     if events_probs is None:
         events_probs = DEFAULT_EVENTS_PROB_DICT
-    assert len(np.setdiff1d(EVENTS, list(events_probs.keys()))) == 0, \
-        'not all events containted in events_probs. Missing are \n{}'.format(
-            np.setdiff1d(EVENTS, list(events_probs.keys())))
+    # assert len(np.setdiff1d(EVENTS, list(events_probs.keys()))) == 0, \
+    #     'not all events containted in events_probs. Missing are \n{}'.format(
+            # np.setdiff1d(EVENTS, list(events_probs.keys())))
     events_probs = [events_probs[x] for x in EVENTS]
     events_probs = events_probs / np.sum(events_probs)
 

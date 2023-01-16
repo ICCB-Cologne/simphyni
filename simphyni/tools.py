@@ -3,6 +3,7 @@ import re
 
 import numpy as np
 import pandas as pd
+from numba import jit
 
 logger = logging.getLogger(__name__)
 
@@ -62,13 +63,14 @@ def cn_profile_from_simulation_single_haplotype(cns, diploid, names=['sim_cn'], 
 
 
 # TODO: merge these two functions into one
+# @jit()
 def cn_profile_from_simulation(cns, diploid, names=['sim_cn'], cap_maxcn=8):
 
     assert len(cns) == len(names), '{}, {}'.format(len(cns), len(names))
 
     final_df = pd.DataFrame(columns=['chrom', 'start'])
-    final_df['chrom'] = [x.split('-')[0] for x in np.concatenate(diploid)]
-    final_df['start'] = [x.split('-')[1][:-1] for x in np.concatenate(diploid)]
+    final_df['chrom'] = [x.split('-')[0] for x in np.concatenate(diploid) if 'a' in x]
+    final_df['start'] = [x.split('-')[1].replace('a', '') for x in np.concatenate(diploid) if 'a' in x]
     final_df['start'] = final_df['start'].astype(int)
     final_df['end'] = final_df['start'] + 1
     final_df.set_index(['chrom', 'start', 'end'], inplace=True)
@@ -77,6 +79,7 @@ def cn_profile_from_simulation(cns, diploid, names=['sim_cn'], cap_maxcn=8):
     final_df.columns = pd.MultiIndex.from_product([["cn_a", "cn_b"], ["diploid"]])
     final_df.columns.names = ['allele', 'sample_id']
 
+    resulting_df = []
     for cn, name in zip(cns, names):
 
         for allele in ['a', 'b']:
@@ -84,7 +87,7 @@ def cn_profile_from_simulation(cns, diploid, names=['sim_cn'], cap_maxcn=8):
                 final_df[('cn_{}'.format(allele), name)] = 0
             else:
                 segments, segment_count = np.unique(
-                    [x[:-1] for x in np.concatenate(cn) if x[-1] == allele], return_counts=True)
+                    [x.replace(allele, '') for x in np.concatenate(cn) if x[-1] == allele], return_counts=True)
 
                 cur_df = pd.DataFrame(columns=['chrom', 'start'])
                 cur_df['chrom'] = [x.split('-')[0] for x in segments]
@@ -96,7 +99,9 @@ def cn_profile_from_simulation(cns, diploid, names=['sim_cn'], cap_maxcn=8):
                 cur_df.columns = pd.MultiIndex.from_product([["cn_{}".format(allele)], [name]])
                 cur_df.columns.names = ['allele', 'sample_id']
 
-                final_df = final_df.join(cur_df).fillna(0).astype(int)
+                resulting_df.append(cur_df)
+
+    final_df = pd.concat([final_df] + resulting_df, axis=1).fillna(0).astype(int)
 
     final_df = final_df.stack('sample_id')
     final_df = final_df.reset_index()
