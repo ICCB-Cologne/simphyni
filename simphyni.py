@@ -3,7 +3,7 @@ import os
 
 import Bio.Phylo
 
-from si_phy.simulate import simulate_cn_tree
+from simphyni.simulate import simulate_cn_tree
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--n-leafs", "-N",

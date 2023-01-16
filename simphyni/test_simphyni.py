@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 import pytest
 
-import si_phy
+import simphyni
 
 
 @dataclass
@@ -29,7 +29,7 @@ EVENTS = [
 
 @pytest.mark.parametrize("n_leafs", np.arange(2, 20))
 def test_whole_method(n_leafs: int):
-    tree, final_df, all_events = si_phy.simulate.simulate_cn_tree(n_leafs)
+    tree, final_df, all_events = simphyni.simulate.simulate_cn_tree(n_leafs)
 
     # Number of leafs
     assert len(tree.get_terminals()) == n_leafs + 1, 'Wrong number of leaf nodes in tree'
@@ -43,15 +43,15 @@ def test_whole_method(n_leafs: int):
 def test_cn_change(event: Event, N=10):
 
     for _ in range(N):
-        diploid = si_phy.tools.create_diploid(
+        diploid = simphyni.tools.create_diploid(
             n_chroms=20, n_segs_per_chrom=10, separate_haplotypes=True)
 
-        changed_cn = si_phy.evolve.apply_events(diploid, [event.name], p_geom=0.25)
+        changed_cn = simphyni.evolve.apply_events(diploid, [event.name], p_geom=0.25)
 
         # Test change of chromosomes
         assert len(changed_cn) == len(diploid) + event.expected_chrom_change
 
-        final_cn_profiles = si_phy.tools.cn_profile_from_simulation(
+        final_cn_profiles = simphyni.tools.cn_profile_from_simulation(
             [changed_cn], diploid, names=['test'], cap_maxcn=None)
         # Test direction of CN change
         if event.expected_cn_change is not None:

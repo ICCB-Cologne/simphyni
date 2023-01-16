@@ -10,7 +10,7 @@ handlers:
         formatter: simple
 
 loggers:  
-    si_phy:
+    simphyni:
         level: WARNING
         handlers: [console]
         propagate: yes
