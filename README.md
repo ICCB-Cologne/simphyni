@@ -32,6 +32,7 @@ A tree is created by randomly joining the N leafs to create a given tree topolog
 
 ## Events
 Supported copy number abberations are:
+
 * chromosomal gains
 * chromosomal losses
 * tandem duplication
