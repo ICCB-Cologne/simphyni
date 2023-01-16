@@ -15,8 +15,9 @@ def chromosomal_gain(cn, p_geom=None):
 def chromosomal_loss(cn, p_geom=None):
     _cn = copy.deepcopy(cn)
     cur_chrom = np.random.randint(0, len(_cn))
-    logger.debug('Chromosomal loss on chrom index {}'.format(cur_chrom))
-    _cn.pop(cur_chrom)
+    if 'b' not in [x[-1] for x in _cn[cur_chrom]]:
+        logger.debug('Chromosomal loss on chrom index {}'.format(cur_chrom))
+        _cn.pop(cur_chrom)
     return _cn
 
 
@@ -83,9 +84,9 @@ def focal_loss(cn, p_geom=0.25):
         max_length = len(cur_cn) - start - 1
         length = min(np.random.geometric(p_geom), max_length)
 
-    cur_cn = cur_cn[:start] + cur_cn[start+length:]
-
-    cn = cn[:chrom] + [cur_cn] + cn[chrom+1:]
+    if 'b' not in [x[-1] for x in cur_cn[start:start+length]]:
+        cur_cn = cur_cn[:start] + cur_cn[start+length:]
+        cn = cn[:chrom] + [cur_cn] + cn[chrom+1:]
 
     logger.debug('Focal loss on chrom index {} at pos {}-{}'.format(chrom, start, start+length))
     return cn
@@ -201,8 +202,9 @@ def breakage_fusion_bridge(cn, p_geom=None):
 
     breakpoint = np.random.randint(1, len(cur_cn))
 
-    cur_cn = cur_cn[:breakpoint] + cur_cn[:breakpoint][::-1]
+    if 'b' not in [x[-1] for x in cur_cn[breakpoint:]]:
+        cur_cn = cur_cn[:breakpoint] + cur_cn[:breakpoint][::-1]
 
-    cn = cn[:chrom] + [cur_cn] + cn[chrom+1:]
-    logger.debug('Breakage fusion bridge on chrom index {} at pos {}'.format(chrom, breakpoint))
+        cn = cn[:chrom] + [cur_cn] + cn[chrom+1:]
+        logger.debug('Breakage fusion bridge on chrom index {} at pos {}'.format(chrom, breakpoint))
     return cn
