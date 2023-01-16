@@ -2,6 +2,8 @@
 
 **Sim**ulations for **Phy**logenetic copy **n**umbers **i**n cancer
 
+Used for benchmarking of phylogenetic reconstruction tools in [MEDICC2: whole-genome doubling aware copy-number phylogenies for cancer evolution](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-022-02794-9).
+
 
 # How to run
 Example call from terminal for a tree with 10 leafs:
@@ -45,3 +47,15 @@ Supported copy number abberations are:
 * make parameters `rate` and `p_geom` accessible via argparse
 * load event probabilies from file
 * create trees with variable branch lengths / evolutionary times
+
+
+# Contact
+Email questions, feature requests and bug reports to **Tom Kaufmann, tom.kaufmann@mdc-berlin.de**.
+
+
+# Usage
+If you use this software in your work please cite the MEDICC2 publication:
+
+Kaufmann, T.L., Petkovic, M., Watkins, T.B.K. et al.  
+**MEDICC2: whole-genome doubling aware copy-number phylogenies for cancer evolution**.  
+Genome Biol 23, 241 (2022). https://doi.org/10.1186/s13059-022-02794-9
