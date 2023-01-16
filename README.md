@@ -16,6 +16,8 @@ from simphyni import simulate_cn_tree
 tree, final_df, all_events = simulate_cn_tree(10)
 ```
 
+See also the Jupyter Notebook in `notebooks/create_trees_for_MEDICC2.ipynb` which contains the script that created the trees for the benchmarking in the MEDICC2 publication.
+
 ## Dependencies
 
 To install dependencies using pip, run the following command: 
